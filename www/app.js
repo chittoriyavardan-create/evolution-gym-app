@@ -251,6 +251,7 @@ async function syncNow(silent = false) {
 function go(page) {
   $$('.page').forEach((x) => x.classList.toggle('active', x.id === page));
   $$('.nav').forEach((x) => x.classList.toggle('active', x.dataset.page === page));
+  window.scrollTo(0, 0);
 }
 $$('.nav').forEach((b) => (b.onclick = () => go(b.dataset.page)));
 $$('[data-goto]').forEach((b) => (b.onclick = () => go(b.dataset.goto)));
@@ -310,11 +311,11 @@ function render() {
   $('#dueAlertRows').innerHTML = alerts.length
     ? alerts.map(({ member: m, meta }) => `
       <tr>
-        <td><strong>${esc(m.full_name)}</strong><br><small class="muted">${esc(m.plan)}</small></td>
-        <td>${esc(m.phone)}</td>
-        <td><span class="pill ${meta.badgeClass}">${esc(meta.label)}</span><br><small class="muted">Exp: ${esc(m.expires_on)}</small></td>
-        <td><strong>${money(meta.due > 0 ? meta.due : m.monthly_fee)}</strong></td>
-        <td><button class="wa-btn" type="button" onclick="whatsapp('${m.id}')">📲 WhatsApp Remind</button></td>
+        <td data-label="MEMBER"><div><strong>${esc(m.full_name)}</strong><br><small class="muted">${esc(m.plan)}</small></div></td>
+        <td data-label="PHONE">${esc(m.phone)}</td>
+        <td data-label="ALERT"><div><span class="pill ${meta.badgeClass}">${esc(meta.label)}</span><br><small class="muted">Exp: ${esc(m.expires_on)}</small></div></td>
+        <td data-label="DUE"><strong>${money(meta.due > 0 ? meta.due : m.monthly_fee)}</strong></td>
+        <td data-label="REMINDER"><button class="wa-btn" type="button" onclick="whatsapp('${m.id}')">📲 WhatsApp Remind</button></td>
       </tr>
     `).join('')
     : '<tr><td colspan="5" class="empty">All caught up! No dues or renewals in the next 2 days.</td></tr>';
@@ -325,15 +326,17 @@ function render() {
   $('#memberRows').innerHTML = memberRows.length
     ? memberRows.map((m) => `
       <tr>
-        <td><strong>${esc(m.full_name)}</strong></td>
-        <td>${esc(m.phone)}</td>
-        <td>${esc(m.plan)}</td>
-        <td>${money(m.monthly_fee)}</td>
-        <td>${esc(m.expires_on)}</td>
-        <td>
-          <button class="action-link" type="button" onclick="whatsapp('${m.id}')">WhatsApp</button>
-          <button class="action-link" type="button" onclick="quickPay('${m.id}')">Pay</button>
-          <button class="action-link" type="button" onclick="removeMember('${m.id}')">Delete</button>
+        <td data-label="MEMBER"><strong>${esc(m.full_name)}</strong></td>
+        <td data-label="PHONE">${esc(m.phone)}</td>
+        <td data-label="PLAN">${esc(m.plan)}</td>
+        <td data-label="FEE">${money(m.monthly_fee)}</td>
+        <td data-label="EXPIRY">${esc(m.expires_on)}</td>
+        <td data-label="ACTION">
+          <div class="action-group">
+            <button class="action-link wa" type="button" onclick="whatsapp('${m.id}')">WhatsApp</button>
+            <button class="action-link pay" type="button" onclick="quickPay('${m.id}')">Pay</button>
+            <button class="action-link" type="button" onclick="removeMember('${m.id}')">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('')
@@ -342,10 +345,10 @@ function render() {
   // Recent members
   $('#recentRows').innerHTML = data.members.slice(-5).reverse().map((m) => `
     <tr>
-      <td><strong>${esc(m.full_name)}</strong></td>
-      <td>${esc(m.phone)}</td>
-      <td>${esc(m.joined_on)}</td>
-      <td><span class="pill ${expired(m.expires_on) ? 'expired' : ''}">${expired(m.expires_on) ? 'Expired' : 'Active'}</span></td>
+      <td data-label="MEMBER"><strong>${esc(m.full_name)}</strong></td>
+      <td data-label="PHONE">${esc(m.phone)}</td>
+      <td data-label="JOINED">${esc(m.joined_on)}</td>
+      <td data-label="STATUS"><span class="pill ${expired(m.expires_on) ? 'expired' : ''}">${expired(m.expires_on) ? 'Expired' : 'Active'}</span></td>
     </tr>
   `).join('') || '<tr><td colspan="4" class="empty">No members yet. Add your first member.</td></tr>';
 
@@ -354,10 +357,10 @@ function render() {
     const m = data.members.find((x) => x.id === p.member_id);
     return `
       <tr>
-        <td>${esc(p.paid_on)}</td>
-        <td>${esc(m?.full_name || 'Deleted member')}</td>
-        <td><strong>${money(p.amount)}</strong></td>
-        <td>${esc(p.note || '—')}</td>
+        <td data-label="DATE">${esc(p.paid_on)}</td>
+        <td data-label="MEMBER"><strong>${esc(m?.full_name || 'Deleted member')}</strong></td>
+        <td data-label="AMOUNT"><strong>${money(p.amount)}</strong></td>
+        <td data-label="NOTE">${esc(p.note || '—')}</td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="4" class="empty">No payments recorded.</td></tr>';
@@ -368,10 +371,29 @@ function render() {
 }
 
 /* ---------- Member & Payment Actions ---------- */
+const PLAN_DAYS = { Monthly: 30, Quarterly: 90, 'Half-yearly': 180, Yearly: 365 };
+
+function computeExpiry(joinedStr, plan) {
+  const base = joinedStr ? new Date(joinedStr + 'T00:00:00') : new Date();
+  const days = PLAN_DAYS[plan] || 30;
+  base.setDate(base.getDate() + days);
+  const offset = base.getTimezoneOffset() * 60000;
+  return new Date(base.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function updateAutoExpiry() {
+  const joined = $('#memberJoined').value || dateToday();
+  const plan = $('#memberPlan').value;
+  $('#memberExpiry').value = computeExpiry(joined, plan);
+}
+
+$('#memberPlan').onchange = updateAutoExpiry;
+$('#memberJoined').onchange = updateAutoExpiry;
+
 function openMember() {
   $('#memberForm').reset();
   $('#memberForm').elements.joined.value = dateToday();
-  $('#memberForm').elements.expiry.value = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  updateAutoExpiry();
   $('#memberDialog').showModal();
 }
 
@@ -392,6 +414,11 @@ $('#addTop').onclick = $('#addMemberBtn').onclick = openMember;
 $('#recordTop').onclick = () => openPayment();
 $('#recordDueQuick').onclick = () => openPayment();
 $$('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+$$('dialog').forEach((d) => {
+  d.addEventListener('click', (e) => {
+    if (e.target === d) d.close();
+  });
+});
 
 $('#memberForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -489,7 +516,17 @@ window.whatsapp = (id) => {
   const digits = m.phone.replace(/\D/g, '');
   const waDigits = digits.length === 10 ? `91${digits}` : digits;
   const msg = `Hello ${m.full_name}, this is Evolution Gym. Your ${m.plan} membership fee of ${money(amountDue)} is due (Expiry: ${m.expires_on}). Please pay on time to continue uninterrupted workouts. Thank you!`;
-  window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank');
+  const url = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+  const win = window.open(url, '_blank');
+  if (!win) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 };
 
 /* ---------- Authentication Flow ---------- */
