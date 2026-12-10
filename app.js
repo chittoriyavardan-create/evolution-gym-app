@@ -537,7 +537,7 @@ $('#loginForm').onsubmit = async (e) => {
     errEl.hidden = false;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Sign In to Dashboard';
+    btn.textContent = 'Sign In';
   }
 };
 

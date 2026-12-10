@@ -4,42 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081124">
-<title>EVOLUTION GYM — Admin Portal</title>
+<title>EVOLUTION GYM</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- Dark Navy Blue Admin Login Screen (No Public Sign-Up) -->
-<section id="authScreen" class="auth-screen" aria-label="Admin Sign In">
+<!-- Dark Navy Blue Login Screen -->
+<section id="authScreen" class="auth-screen" aria-label="Sign In">
   <div class="auth-card">
     <div class="auth-brand">
       <span class="mark">E</span>
       <div>
         <b>EVOLUTION <em>GYM</em></b>
-        <small>LIVE ADMIN PORTAL</small>
       </div>
     </div>
     <div class="auth-copy">
-      <p class="eyebrow auth-eyebrow">AUTHORIZED ACCESS ONLY</p>
-      <h1>Sign in to Evolution Gym</h1>
-      <p class="muted">Live cloud database with offline queue sync. Only provisioned gym admin accounts can sign in.</p>
+      <h1>Sign in</h1>
     </div>
     <form id="loginForm" class="auth-form" autocomplete="on">
       <label>
-        Admin Email
-        <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="admin@evolutiongym.in">
+        Email
+        <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="Enter email">
       </label>
       <label>
         Password
-        <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter password">
       </label>
       <p id="authError" class="auth-error" role="alert" hidden></p>
-      <button id="loginBtn" type="submit" class="auth-submit">Sign In to Dashboard</button>
+      <button id="loginBtn" type="submit" class="auth-submit">Sign In</button>
     </form>
-    <div class="auth-foot">
-      <span>Encrypted Session · Auto-Refresh Active</span>
-    </div>
   </div>
 </section>
 
