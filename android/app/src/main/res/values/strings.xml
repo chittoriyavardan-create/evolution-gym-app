@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Evolution Gym</string>
+    <string name="title_activity_main">Evolution Gym</string>
+    <string name="package_name">com.evolutiongym.app</string>
+    <string name="custom_url_scheme">com.evolutiongym.app</string>
+</resources>

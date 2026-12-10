@@ -1,0 +1,11 @@
+{
+  "appId": "com.evolutiongym.app",
+  "appName": "Evolution Gym",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

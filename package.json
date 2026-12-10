@@ -1,0 +1,30 @@
+{
+  "name": "evolution-gym-app",
+  "version": "1.0.0",
+  "description": "Evolution Gym Management — Live Supabase Auth, IndexedDB Offline Sync & Capacitor Android",
+  "main": "www/app.js",
+  "scripts": {
+    "build:vendor": "esbuild src/supabase-entry.js --bundle --format=iife --global-name=SupabaseBundle --minify --outfile=www/vendor/supabase-sdk.js",
+    "copy:web": "node scripts/copy-web.js",
+    "build:web": "npm run build:vendor && npm run copy:web",
+    "cap:sync": "npm run build:web && npx cap sync android"
+  },
+  "keywords": [
+    "gym",
+    "supabase",
+    "capacitor",
+    "android",
+    "offline-first"
+  ],
+  "author": "Evolution Gym",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/cli": "^7.4.4",
+    "@capacitor/core": "^7.4.4",
+    "@supabase/supabase-js": "^2.87.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

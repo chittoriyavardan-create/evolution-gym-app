@@ -1,0 +1,10 @@
+{
+  "name": "Evolution Gym",
+  "short_name": "Evolution Gym",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#060d1c",
+  "theme_color": "#081124",
+  "description": "Evolution Gym live membership, fee tracking, and 2-day WhatsApp dues alerts",
+  "icons": []
+}
