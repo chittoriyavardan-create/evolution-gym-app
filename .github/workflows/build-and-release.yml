@@ -42,11 +42,19 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Build Debug APK
+      - name: Build APK & Rename to Evolution-Gym.apk
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk Evolution-Gym.apk
+
+      - name: Remove legacy app-debug.apk asset if present
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete-asset v1.0.0 app-debug.apk --yes 2>/dev/null || true
 
       - name: Publish GitHub Release v1.0.0
         uses: softprops/action-gh-release@v2
@@ -54,6 +62,6 @@ jobs:
           tag_name: v1.0.0
           name: Evolution Gym v1.0.0
           body: Production Client APK (Live Supabase Auth, IndexedDB Offline Sync & 2-Day Dues WhatsApp Alerts)
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: Evolution-Gym.apk
           draft: false
           prerelease: false
