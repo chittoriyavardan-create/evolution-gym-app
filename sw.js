@@ -1,4 +1,4 @@
-const CACHE = 'evolution-gym-prod-v5';
+const CACHE = 'evolution-gym-prod-v6';
 const ASSETS = [
   './',
   './index.html',

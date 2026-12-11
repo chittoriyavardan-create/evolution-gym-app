@@ -40,7 +40,83 @@
   </div>
 </section>
 
-<!-- Main Live Production App Shell -->
+<!-- Client Subscription Lock Screen -->
+<section id="lockScreen" class="auth-screen" aria-label="Subscription Lock" hidden>
+  <div class="auth-card lock-card">
+    <div class="auth-brand">
+      <span class="mark">E</span>
+      <div>
+        <b>EVOLUTION <em>GYM</em></b>
+      </div>
+    </div>
+    <p id="lockEyebrow" class="eyebrow">SUBSCRIPTION EXPIRED</p>
+    <h1 id="lockTitle" class="lock-title">Renewal Required</h1>
+    <p id="lockMessage" class="muted lock-msg">Your subscription has ended. Complete your Monthly, Half-Yearly, or Yearly payment to continue using the app.</p>
+    <div class="lock-meta">
+      <div><span>Account</span><strong id="lockEmail">—</strong></div>
+      <div><span>Plan</span><strong id="lockPlan">—</strong></div>
+      <div><span>Status</span><strong id="lockStatus">—</strong></div>
+      <div><span>Valid Until</span><strong id="lockExpiry">—</strong></div>
+    </div>
+    <div class="lock-actions">
+      <button id="recheckSubBtn" type="button" class="auth-submit">Check Payment Status</button>
+      <button id="sendProofBtn" type="button" class="wa-btn lock-wa-btn">Send Payment Proof on WhatsApp</button>
+      <button id="lockSignOutBtn" type="button" class="outline">Sign out</button>
+    </div>
+  </div>
+</section>
+
+<!-- Super Admin Console -->
+<div id="superAdminShell" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">E</span>
+      <div><b>EVOLUTION <em>GYM</em></b><small>SUPER ADMIN</small></div>
+    </div>
+    <div class="top-actions">
+      <span class="status sa-pill"><i></i> <span>SUPER ADMIN</span></span>
+      <button id="saRefreshBtn" class="outline small-btn" type="button">Refresh</button>
+      <button id="saGymViewBtn" class="outline small-btn" type="button">Gym View</button>
+      <button id="saSignOutBtn" class="outline small-btn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="sa-main">
+    <div class="heading">
+      <div>
+        <p class="eyebrow">SUBSCRIPTION CONTROL</p>
+        <h1>Client Subscriptions</h1>
+        <p class="muted">Verify UPI payments and unlock Monthly, Half-Yearly, or Yearly access.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <article class="stat"><span>Total clients</span><strong id="saTotal">0</strong><small>Registered</small></article>
+      <article class="stat"><span>Active plans</span><strong id="saActive">0</strong><small>Unlocked</small></article>
+      <article class="stat"><span>Expiring soon</span><strong id="saSoon">0</strong><small>Within 5 days</small></article>
+      <article class="stat"><span>Locked / Expired</span><strong id="saLocked">0</strong><small>Payment due</small></article>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar sa-toolbar">
+        <input id="saSearch" type="search" placeholder="Search client email or gym name…" />
+        <div class="sa-filters" role="group" aria-label="Filter clients">
+          <button type="button" class="filter-chip active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="active">Active</button>
+          <button type="button" class="filter-chip" data-filter="soon">Expiring</button>
+          <button type="button" class="filter-chip" data-filter="locked">Locked</button>
+        </div>
+      </div>
+      <div id="saClientList" class="sa-client-list">
+        <div class="empty">Loading client subscriptions…</div>
+      </div>
+    </div>
+
+    <p class="sa-tip muted">Tip: New accounts created in Supabase Auth automatically appear here (locked) on their first sign-in. Verify UPI payment and tap +1 Month, +6 Months, or +1 Year to unlock instantly.</p>
+  </main>
+</div>
+
+<!-- Main Live Production Gym App Shell -->
 <div id="appShell" hidden>
   <header class="topbar">
     <div class="brand">
@@ -49,6 +125,7 @@
     </div>
     <div class="top-actions">
       <span id="syncBadge" class="status live"><i></i> <span id="syncText">LIVE SYNC</span></span>
+      <button id="backToSaBtn" class="outline small-btn" type="button" hidden>Super Admin</button>
       <button id="syncNowBtn" class="outline small-btn" type="button" title="Sync offline queue now">Sync</button>
       <button id="installBtn" class="outline small-btn" hidden>Install</button>
       <button id="signOutBtn" class="outline small-btn" type="button">Sign out</button>
@@ -64,10 +141,13 @@
       <div class="side-note">
         <b>EVOLUTION GYM</b>
         <p id="adminEmailLabel">Live Cloud Sync</p>
+        <p id="subStatusLabel" class="sub-status-note"></p>
       </div>
     </nav>
 
     <main>
+      <div id="subExpiryBanner" class="sub-banner" hidden></div>
+
       <section id="dashboard" class="page active">
         <div class="heading">
           <div>
@@ -168,6 +248,34 @@
     </main>
   </div>
 </div>
+
+<!-- Super Admin Payment Verification & Extend Modal -->
+<dialog id="saExtendDialog">
+  <form id="saExtendForm" method="dialog">
+    <div class="dialog-head">
+      <div><p class="eyebrow">PAYMENT VERIFICATION</p><h2>Verify &amp; Unlock Plan</h2></div>
+      <button type="button" class="close" data-close aria-label="Close">×</button>
+    </div>
+    <div class="form-grid">
+      <label class="wide">Client Email<input id="saEditEmail" name="email" readonly></label>
+      <label class="wide">Gym Name<input id="saEditGym" name="gymName" required placeholder="Evolution Gym"></label>
+      <label>Subscription Plan
+        <select id="saEditPlan" name="planType">
+          <option value="monthly">Monthly (30 days)</option>
+          <option value="half_yearly">Half-Yearly (180 days)</option>
+          <option value="yearly">Yearly (365 days)</option>
+        </select>
+      </label>
+      <label>Extend Days<input id="saEditDays" name="days" type="number" inputmode="numeric" min="1" max="1095" required value="30"></label>
+      <label>Verified Amount (₹)<input id="saEditAmount" name="amount" type="number" inputmode="numeric" min="0" required value="0"></label>
+      <label>UPI Ref / UTR Note<input id="saEditNote" name="note" placeholder="UTR / GPay / PhonePe ref"></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="outline" data-close>Cancel</button>
+      <button class="primary" type="submit">Verify Payment &amp; Unlock</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="memberDialog">
   <form id="memberForm" method="dialog">
